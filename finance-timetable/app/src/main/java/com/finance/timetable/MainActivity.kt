@@ -51,7 +51,24 @@ class MainActivity:ComponentActivity(){
    else { val rows=raw.trim().lines().filter{it.isNotBlank()}.map{it.split(Regex(",|\\t|;")).map{v->v.trim().trim('"')}}; val first=rows.first().map{it.lowercase()}; val header=first.any{it.contains("课程")||it.contains("name")}; val data=if(header) rows.drop(1) else rows
     fun idx(vararg keys:String)=first.indexOfFirst{h->keys.any{h.contains(it)}}
     val ni=if(header)idx("课程","name") else 0; val di=if(header)idx("星期","day") else 1; val si=if(header)idx("开始节","start") else 2; val ei=if(header)idx("结束节","end") else 3; val ri=if(header)idx("教室","地点","room") else 4; val ti=if(header)idx("教师","teacher") else 5; val fi=if(header)idx("开始周") else 6; val toi=if(header)idx("结束周") else 7; val pi=if(header)idx("单双周","parity") else 8
-    data.mapNotNull{r-> fun f(i:Int,d:String="")=if(i>=0&&i<r.size)r[i] else d; val n=f(ni); if(n.isBlank())null else Course(System.nanoTime(),n,f(ti),f(ri),f(di,"1").toIntOrNull()?:1,f(si,"1").toIntOrNull()?:1,f(ei,"2").toIntOrNull()?:2,f(fi,"1").toIntOrNull()?:1,f(toi,"18").toIntOrNull()?:18,f(pi,"每周"))}
+    data.mapNotNull { row ->
+     fun field(index: Int, default: String = ""): String =
+      if (index >= 0 && index < row.size) row[index] else default
+     val courseName = field(ni)
+     if (courseName.isBlank()) {
+      null
+     } else {
+      Course(
+       System.nanoTime(), courseName, field(ti), field(ri),
+       field(di, "1").toIntOrNull() ?: 1,
+       field(si, "1").toIntOrNull() ?: 1,
+       field(ei, "2").toIntOrNull() ?: 2,
+       field(fi, "1").toIntOrNull() ?: 1,
+       field(toi, "18").toIntOrNull() ?: 18,
+       field(pi, "每周")
+      )
+     }
+    }
    }
   }.getOrDefault(emptyList())
   if(parsed.isNotEmpty()) save(load()+parsed)
